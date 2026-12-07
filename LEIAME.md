@@ -24,13 +24,13 @@ public/index.html         a página
 public/docx-utils.js      preenche, cria e mescla .docx no navegador
 public/vendor/            bibliotecas (pizzip, docxtemplater), sem depender de CDN
 public/modelo-declaracao.docx   (você coloca) modelo padrão da declaração
-server.js                 servidor para rodar no seu computador (opcional)
+scripts/servidor-local.js servidor para rodar no seu computador (opcional; fica fora da raiz para não confundir a Vercel)
 ```
 
 ## Publicar na Vercel (gratuito)
 
 1. **Modelo da declaração:** baixe do Drive o arquivo "Declarações - Isenção e Doador.docx" e salve como `public/modelo-declaracao.docx`. (Se preferir não publicar o modelo, pule este passo: o site pede o .docx na primeira vez e guarda no navegador.)
-2. Suba esta pasta para um repositório **privado** no GitHub (ou use `npx vercel` direto da pasta).
+2. Suba esta pasta para um repositório **privado** no GitHub (ou use `npx vercel` direto da pasta). Se for pelo site do GitHub, arraste as **pastas** `api`, `public` e `scripts` junto com os arquivos: selecionar só arquivos deixa as pastas de fora e o deploy falha.
 3. Na Vercel: *Add New > Project*, escolha o repositório, framework **Other**, e em *Environment Variables* cadastre:
    - `ANTHROPIC_API_KEY` = a chave nova
    - `APP_SENHA` = uma senha para a equipe (o site pede uma vez e guarda no navegador). Sem ela, qualquer pessoa com o link consegue usar sua chave.

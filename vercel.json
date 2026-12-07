@@ -1,4 +1,7 @@
 {
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "npm install",
   "outputDirectory": "public",
   "functions": { "api/extrair.js": { "maxDuration": 60 } }
 }

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Extrator SEAP: extrai dados de PDFs do SIPEN e gera declarações, CI para o SEI, PID e mescla de .docx",
   "scripts": {
-    "start": "node server.js"
+    "start": "node scripts/servidor-local.js"
   },
   "engines": { "node": ">=20" },
   "dependencies": {

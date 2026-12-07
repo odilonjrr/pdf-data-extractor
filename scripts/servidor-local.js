@@ -1,5 +1,6 @@
-// Servidor local (opcional): `npm start` e abra http://localhost:3000
-// Na Vercel este arquivo não é usado: lá a pasta public/ vira o site e api/extrair.js vira a função.
+// Servidor local (opcional): `npm start` e abra http://localhost:3000 (rode a partir da pasta do projeto)
+// Fica fora da raiz de propósito: a Vercel trata um server.js na raiz como o app inteiro.
+// Na Vercel a pasta public/ vira o site e api/extrair.js vira a função.
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
@@ -12,7 +13,7 @@ if (existsSync(".env")) {
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
   }
 }
-const { default: extrair } = await import("./api/extrair.js");
+const { default: extrair } = await import("../api/extrair.js");
 
 const PUBLIC = path.resolve("public");
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",

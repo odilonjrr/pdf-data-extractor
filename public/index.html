@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extrator SEAP</title>
+<script src="vendor/pizzip.min.js"></script>
+<script src="vendor/docxtemplater.min.js"></script>
+<script src="docx-utils.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#09090b;color:#fafafa;min-height:100vh;padding:2rem 1.5rem 4rem}
+h1{font-size:clamp(2rem,6vw,4rem);font-weight:900;line-height:.9;letter-spacing:-.04em;text-transform:uppercase;margin-bottom:.5rem}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);padding:4px 12px;border-radius:999px;font-size:10px;font-weight:700;color:#10b981;text-transform:uppercase}
+.dot{width:6px;height:6px;background:#10b981;border-radius:50%}
+.card{background:#18181b;border:1px solid #27272a;border-radius:10px;padding:1.25rem;margin-bottom:1rem}
+.card-label{font-size:10px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:#52525b;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.desc{font-size:12px;color:#a1a1aa;line-height:1.5;margin-top:3px}
+.btn{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:8px 16px;border-radius:7px;border:none;cursor:pointer;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;font-family:inherit}
+.bw{background:#fafafa;color:#09090b}.bw:hover{background:#d4d4d8}
+.bg{background:#27272a;color:#fafafa;border:1px solid #3f3f46}.bg:hover{background:#3f3f46}
+.ba{background:#10b981;color:#09090b}.ba:hover{background:#059669}
+.bb{background:#3b82f6;color:#fff}.bb:hover{background:#2563eb}
+.bs{padding:5px 11px;font-size:10px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.ok{display:flex;align-items:center;gap:8px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:7px;padding:7px 12px;margin-top:8px;font-size:12px;font-weight:600;color:#10b981}
+.pcard{background:#18181b;border:1px solid #27272a;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.ptop{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #27272a;flex-wrap:wrap}
+.pname{font-size:13px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pnum{font-size:13px;font-weight:900;color:#52525b;min-width:28px}
+.bdg{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.bp{background:rgba(255,255,255,.06);color:#a1a1aa}
+.bok{background:rgba(16,185,129,.1);color:#10b981}
+.ber{background:rgba(239,68,68,.1);color:#ef4444}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px;padding:10px 12px}
+.fld label{display:block;font-size:10px;font-weight:700;color:#52525b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.fld input,.fld select{width:100%;background:#09090b;border:1px solid #27272a;border-radius:6px;padding:6px 8px;font-size:12px;color:#fafafa;outline:none;font-family:inherit}
+.fld input:focus,.fld select:focus{border-color:#71717a}
+.sk{height:28px;background:#27272a;border-radius:5px;animation:pu 1.3s ease-in-out infinite}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+.spin{display:inline-block;width:10px;height:10px;border:1.5px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{padding:8px 12px;font-size:12px;color:#fca5a5;line-height:1.5}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.75rem}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{border:2px dashed #27272a;border-radius:10px;height:120px;display:flex;align-items:center;justify-content:center;color:#52525b;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;text-align:center;padding:0 1rem}
+.empty.drag{border-color:#10b981;color:#10b981}
+.tabs{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:2px solid #27272a;flex-wrap:wrap}
+.tab{padding:10px 18px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;border:none;background:transparent;color:#52525b;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit}
+.tab.active{color:#fafafa;border-bottom-color:#10b981}
+.tab:hover{color:#a1a1aa}
+.tabcontent{display:none}.tabcontent.active{display:block}
+.ci-input{background:#09090b;border:1px solid #27272a;border-radius:6px;padding:8px 10px;font-size:13px;color:#fafafa;outline:none;font-family:inherit;width:220px}
+.ci-input:focus{border-color:#71717a}
+.ci-status{font-size:12px;color:#a1a1aa;margin-top:8px;min-height:20px}
+.counter{font-size:11px;color:#52525b;font-weight:700;margin-left:8px}
+</style>
+</head>
+<body>
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem">
+  <div>
+    <div style="font-size:10px;font-weight:700;letter-spacing:.4em;text-transform:uppercase;color:#52525b;margin-bottom:.5rem">Sistema: Extração PDF SEAP</div>
+    <h1>Extrator<br>de PDF</h1>
+    <p style="font-size:10px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:.2em;margin-top:.5rem">Gerador de Documentos SEAP</p>
+  </div>
+  <div class="pill"><div class="dot"></div>Online</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('tabDecl',this)">📄 Declarações</button>
+  <button class="tab" onclick="switchTab('tabCI',this)">📋 CI para o SEI</button>
+  <button class="tab" onclick="switchTab('tabMerge',this)">🔗 Mesclar</button>
+</div>
+
+<!-- ABA 1: DECLARAÇÕES -->
+<div id="tabDecl" class="tabcontent active">
+  <div class="topbar">
+    <div><span style="font-size:16px;font-weight:700">PDFs do SIPEN</span><span class="counter" id="pdfCounter"></span></div>
+    <div class="acts">
+      <input type="file" id="pdfIn" accept=".pdf,application/pdf" multiple style="display:none">
+      <button class="btn bw" onclick="document.getElementById('pdfIn').click()">+ Adicionar PDFs</button>
+      <button class="btn bg" id="expBtn" style="display:none" onclick="exportAll()">↓ Exportar Todos</button>
+      <button class="btn bg" id="expUmBtn" style="display:none" onclick="exportUm()">↓ Todas em um .docx</button>
+    </div>
+  </div>
+  <div class="card" style="padding:.75rem 1rem">
+    <div class="row" style="align-items:center">
+      <div><div class="card-label" style="margin-bottom:2px">Modelo da declaração</div><div class="desc" id="modeloStatus">Verificando...</div></div>
+      <div>
+        <input type="file" id="modeloIn" accept=".docx" style="display:none">
+        <button class="btn bg bs" onclick="document.getElementById('modeloIn').click()">↑ Trocar modelo (.docx)</button>
+      </div>
+    </div>
+  </div>
+  <div id="empty" class="empty">Nenhum PDF adicionado — clique em "+ Adicionar PDFs" ou arraste aqui</div>
+  <div id="list" style="display:none"></div>
+</div>
+
+<!-- ABA 2: CI -->
+<div id="tabCI" class="tabcontent">
+  <div class="card">
+    <div class="card-label">CI para o SEI — Modelo fixo</div>
+    <div class="desc" style="margin-bottom:16px">Gera automaticamente o documento com o texto padrão e a lista de todos os nomes e RGs extraídos. Basta preencher a data.</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <label for="ciData" style="font-size:13px;font-weight:700;color:#a1a1aa">Data do evento:</label>
+        <input type="text" id="ciData" class="ci-input" placeholder="Ex: 15/05/2026">
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px">Prévia:</div>
+        <div id="ciPreview" style="font-size:12px;color:#a1a1aa;max-height:300px;overflow-y:auto;background:#09090b;border:1px solid #27272a;border-radius:6px;padding:12px;line-height:1.7">Nenhum PDF processado ainda.</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end"><button class="btn bb" id="ciBtn" onclick="gerarCIDoc()">📋 Gerar CI para o SEI</button></div>
+      <div id="ciStatus" class="ci-status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ABA 3: MESCLAR -->
+<div id="tabMerge" class="tabcontent">
+  <div class="card">
+    <div class="card-label">Mesclar Documentos</div>
+    <div class="row">
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:700">Juntar vários .docx em um só</div>
+        <div class="desc">Selecione os .docx do computador (a ordem segue o nome do arquivo). O app junta todos no próprio navegador, cada um começando em página nova, com cabeçalho, rodapé e imagens.</div>
+        <div id="mergeStatus" class="ci-status"></div>
+      </div>
+      <div>
+        <input type="file" id="mergeIn" accept=".docx" multiple style="display:none">
+        <button class="btn ba" onclick="document.getElementById('mergeIn').click()">🔗 Selecionar .docx e Mesclar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+var items=[], nid=1, queue=[], running=false;
+
+window.switchTab=function(tabId,btn){
+  document.querySelectorAll(".tabcontent").forEach(function(t){t.classList.remove("active");});
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
+  document.getElementById(tabId).classList.add("active");
+  btn.classList.add("active");
+  if(tabId==="tabCI") updateCIPreview();
+};
+
+// ---- Servidor: só a extração passa por ele (a chave da Anthropic fica lá) ----
+async function extrairNoServidor(b64){
+  for(var tentativa=0;tentativa<2;tentativa++){
+    var r=await fetch("/api/extrair",{method:"POST",headers:{"Content-Type":"application/json","x-app-senha":localStorage.getItem("seapSenha")||""},body:JSON.stringify({pdf:b64})});
+    if(r.status===401){
+      var s=prompt("Senha de acesso do Extrator SEAP:");
+      if(!s) throw new Error("Senha necessária.");
+      localStorage.setItem("seapSenha",s); continue;
+    }
+    if(r.status===413) throw new Error("PDF grande demais (limite de ~3 MB).");
+    var txt=await r.text();
+    try{ return JSON.parse(txt); }catch(e){ throw new Error("Erro do servidor (HTTP "+r.status+")"); }
+  }
+  throw new Error("Senha incorreta.");
+}
+
+// ---- Modelo da declaração: arquivo publicado com o site ou enviado aqui (fica salvo neste navegador) ----
+var modeloBytes=null;
+function b64ToBytes(b64){var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+function bytesToB64(u){var s="";for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);}
+async function carregarModelo(){
+  var st=document.getElementById("modeloStatus");
+  var salvo=localStorage.getItem("seapModelo");
+  if(salvo){ modeloBytes=b64ToBytes(salvo); st.textContent="✓ "+(localStorage.getItem("seapModeloNome")||"modelo enviado")+" (salvo neste navegador)"; return; }
+  try{
+    var r=await fetch("modelo-declaracao.docx",{cache:"no-cache"});
+    if(r.ok){ modeloBytes=new Uint8Array(await r.arrayBuffer()); st.textContent="✓ Modelo padrão do site (modelo-declaracao.docx)"; return; }
+  }catch(e){}
+  st.innerHTML='<span style="color:#fca5a5">Nenhum modelo. Envie o .docx com os marcadores {NOME}, {RG}, {CPF}, {NOME_PAI}, {NOME_MAE}, {DATA_NASCIMENTO}.</span>';
+}
+document.getElementById("modeloIn").addEventListener("change",async function(e){
+  var f=e.target.files[0];e.target.value="";if(!f)return;
+  var u=new Uint8Array(await f.arrayBuffer());
+  try{ DocxUtils.preencherDeclaracao(u,{}); }catch(err){ alert("Este arquivo não parece um .docx válido."); return; }
+  modeloBytes=u;
+  try{ localStorage.setItem("seapModelo",bytesToB64(u)); localStorage.setItem("seapModeloNome",f.name); }catch(err){}
+  document.getElementById("modeloStatus").textContent="✓ "+f.name+" (salvo neste navegador)";
+});
+carregarModelo();
+
+// ---- PDFs ----
+function addPdfs(files){
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    if(!/\.pdf$/i.test(f.name) && f.type!=="application/pdf") continue;
+    var item={id:nid++,file:f,status:"processing",data:null,error:null,prog:"Na fila..."};
+    items.push(item); enqueue(item);
+  }
+  render();
+}
+document.getElementById("pdfIn").addEventListener("change", function(e){
+  addPdfs(e.target.files); e.target.value="";
+});
+// Arrastar e soltar PDFs na aba Declarações
+(function(){
+  var zone=document.getElementById("tabDecl"), empty=document.getElementById("empty");
+  zone.addEventListener("dragover",function(e){e.preventDefault();empty.classList.add("drag");});
+  zone.addEventListener("dragleave",function(){empty.classList.remove("drag");});
+  zone.addEventListener("drop",function(e){e.preventDefault();empty.classList.remove("drag");addPdfs(e.dataTransfer.files);});
+})();
+
+function enqueue(i){queue.push(i);if(!running)drain();}
+async function drain(){running=true;while(queue.length){var i=queue.shift();if(i.status==="processing")await runItem(i);}running=false;}
+function getCompletedItems(){return items.filter(function(i){return i.status==="completed";});}
+function refresh(){
+  var c=getCompletedItems();
+  document.getElementById("expBtn").style.display=(c.length>0)?"":"none";
+  document.getElementById("expUmBtn").style.display=(c.length>1)?"":"none";
+  document.getElementById("pdfCounter").textContent=c.length>0?"("+c.length+" extraídos)":"";
+}
+function render(){
+  refresh();
+  var empty=document.getElementById("empty"),list=document.getElementById("list");
+  if(!items.length){empty.style.display="flex";list.style.display="none";return;}
+  empty.style.display="none";list.style.display="block";
+  list.innerHTML=items.map(cardHtml).join("");
+}
+function setProg(item,msg){item.prog=msg;var el=document.querySelector("#pc"+item.id+" .bdg.bp");if(el)el.innerHTML='<span class="spin"></span> '+esc(msg);}
+function cardHtml(item){
+  var idx=items.indexOf(item)+1, numStr=String(idx).padStart(2,"0");
+  var bdg="",acts="";
+  if(item.status==="processing"){bdg='<span class="bdg bp"><span class="spin"></span> '+esc(item.prog)+"</span>";}
+  else if(item.status==="completed"){bdg='<span class="bdg bok">✓ Validado</span>';acts='<button class="btn bw bs" onclick="dl('+item.id+')">↓ Baixar</button>';}
+  else{bdg='<span class="bdg ber">✕ Erro</span>';acts='<button class="btn bg bs" onclick="retry('+item.id+')">↺ Tentar</button>';}
+  var body="";
+  if(item.status==="error"){body='<div class="err">'+esc(item.error)+"</div>";}
+  else if(item.data){
+    var fs=[["nome","Nome"],["rg","RG"],["cpf","CPF"],["nome_pai","Pai"],["nome_mae","Mãe"],["data_nascimento","Nascimento"]];
+    body='<div class="grid">'+fs.map(function(f){return'<div class="fld"><label>'+f[1]+'</label><input type="text" value="'+esc(item.data[f[0]]||"")+'" oninput="setF('+item.id+",'"+f[0]+"',this.value)\"></div>";}).join("")+"</div>";
+  }else{body='<div class="grid">'+[0,1,2,3,4,5].map(function(){return'<div class="fld"><div style="height:12px;margin-bottom:4px;background:#27272a;border-radius:3px;width:55%"></div><div class="sk"></div></div>';}).join("")+"</div>";}
+  return'<div class="pcard" id="pc'+item.id+'"><div class="ptop"><span class="pnum">'+numStr+'</span><span class="pname">'+esc(item.file.name)+"</span>"+bdg+acts+'<button class="btn bg bs" title="Remover" onclick="rm('+item.id+')">✕</button></div>'+body+"</div>";
+}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+window.setF=function(id,k,v){var i=items.find(function(x){return x.id===id;});if(i&&i.data)i.data[k]=v;};
+window.rm=function(id){
+  items=items.filter(function(i){return i.id!==id;});
+  queue=queue.filter(function(i){return i.id!==id;});
+  render();
+};
+window.retry=function(id){var i=items.find(function(x){return x.id===id;});if(i){i.status="processing";i.data=null;i.error=null;i.prog="Na fila...";render();enqueue(i);}};
+window.exportAll=async function(){
+  var c=getCompletedItems();
+  for(var k=0;k<c.length;k++){ await dl(c[k].id); await new Promise(function(r){setTimeout(r,400);}); }
+};
+
+async function runItem(item){
+  try{
+    setProg(item,"Lendo PDF...");
+    var b64=await toB64(item.file);
+    setProg(item,"Extraindo dados...");
+    var result=await extrairNoServidor(b64);
+    if(!result.success)throw new Error(result.error);
+    item.data=result.data;item.status="completed";
+  }catch(e){item.status="error";item.error=e.message||"Erro";}
+  if(items.indexOf(item)>=0) render();
+}
+
+function nomeArquivo(s){return (s||"doc").trim().replace(/[\\\/:*?"<>|]/g,"").replace(/\s+/g,"_");}
+
+function declaracaoBytes(data){
+  if(!modeloBytes) throw new Error("Envie o modelo da declaração (.docx) primeiro.");
+  return DocxUtils.preencherDeclaracao(modeloBytes,data);
+}
+window.dl=async function(id){
+  var item=items.find(function(i){return i.id===id;});if(!item||!item.data)return;
+  try{ baixarDocx(declaracaoBytes(item.data),"SEAP_"+nomeArquivo(item.data.nome)+".docx"); }
+  catch(e){alert("Erro ao gerar declaração: "+e.message);}
+};
+window.exportUm=function(){
+  var c=getCompletedItems();
+  try{
+    var docs=c.map(function(i){return declaracaoBytes(i.data);});
+    baixarDocx(docs.length>1?DocxUtils.mesclarDocx(docs):docs[0],"SEAP_Declaracoes_Todas.docx");
+  }catch(e){alert("Erro: "+e.message);}
+};
+
+// ---- CI ----
+function updateCIPreview(){
+  var c=getCompletedItems(),el=document.getElementById("ciPreview");
+  var de=document.getElementById("ciData").value.trim()||"{DATA_EVENTO}";
+  if(!c.length){el.innerHTML='<span style="color:#52525b">Nenhum PDF processado ainda.</span>';return;}
+  var html='<div style="color:#fafafa;margin-bottom:10px">Srº Diretor, Cumprimentando-o, tem o presente o objetivo de informar o comparecimento do Projeto Identificando Cidadão em <strong style="color:#10b981">'+esc(de)+'</strong>, a partir das 09:00Hs, para efetuar a confecção das identidades dos internos(as) abaixo relacionados(as):</div>';
+  for(var i=0;i<c.length;i++){html+='<div style="color:#fafafa;padding:2px 0">'+(i+1)+'.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+esc(c[i].data.nome)+', RG: '+esc(c[i].data.rg)+'</div>';}
+  el.innerHTML=html;
+}
+document.getElementById("ciData").addEventListener("input", function(){if(document.getElementById("tabCI").classList.contains("active"))updateCIPreview();});
+window.gerarCIDoc=async function(){
+  var c=getCompletedItems();
+  if(!c.length){alert("Processe PDFs primeiro.");return;}
+  var de=document.getElementById("ciData").value.trim();
+  if(!de){alert("Preencha a data do evento.");return;}
+  var lista=c.map(function(it){return{nome:it.data.nome||"",rg:it.data.rg||""};});
+  var st=document.getElementById("ciStatus"), btn=document.getElementById("ciBtn");
+  st.innerHTML='<span class="spin"></span> Gerando CI...'; btn.disabled=true;
+  try{
+    baixarDocx(DocxUtils.gerarCIDocx(de,lista),"CI_SEI_"+de.replace(/\//g,"-")+".docx");
+    st.innerHTML='<div class="ok" style="margin-top:0">✓ CI gerada!</div>';
+  }catch(e){st.innerHTML='<span style="color:#fca5a5">Erro: '+esc(e.message)+'</span>';}
+  finally{btn.disabled=false;}
+};
+
+// ---- Mesclar ----
+document.getElementById("mergeIn").addEventListener("change", async function(e){
+  var files=Array.from(e.target.files);e.target.value="";
+  if(files.length<2){alert("Selecione pelo menos 2 arquivos .docx.");return;}
+  files.sort(function(a,b){return a.name.localeCompare(b.name,"pt-BR",{numeric:true});});
+  var st=document.getElementById("mergeStatus");
+  try{
+    st.innerHTML='<span class="spin"></span> Mesclando '+files.length+' arquivos...';
+    var lista=[];
+    for(var i=0;i<files.length;i++) lista.push(new Uint8Array(await files[i].arrayBuffer()));
+    baixarDocx(DocxUtils.mesclarDocx(lista),"SEAP_Consolidado.docx");
+    st.innerHTML='<div class="ok" style="margin-top:0">✓ Documento consolidado baixado!</div>';
+  }catch(e){st.innerHTML='<span style="color:#fca5a5">Erro: '+esc(e.message)+'</span>';}
+});
+
+// ---- Utils ----
+function baixar(blob,filename){
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},3000);
+}
+function baixarDocx(bytes,filename){ baixar(new Blob([bytes],{type:DocxUtils.DOCX_MIME}),filename); }
+function toB64(file){return new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(e){resolve(e.target.result.split(",")[1]);};r.onerror=reject;r.readAsDataURL(file);});}
+</script>
+</body>
+</html>
